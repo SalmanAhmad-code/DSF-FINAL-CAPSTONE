@@ -66,17 +66,22 @@ preds <- list(
   "Decision Tree"     = as.numeric(predict(dt_model, real))
 )
 
-# Random Forest: script still finishes even if this package fails
-rf_ok <- tryCatch({
+# Random Forest: script still finishes even if this package fails.
+# Fix (21 Dec): return the predictions from tryCatch and assign outside it.
+# The old version used preds[[...]] <<- inside tryCatch, which failed with
+# "object 'preds' not found" and left Random Forest out of model_results.csv.
+rf_pred <- tryCatch({
   library(randomForest)
   set.seed(42)
   rf_model <- randomForest(formula, data = synth, ntree = 300)
-  preds[["Random Forest"]] <<- as.numeric(predict(rf_model, real))
-  TRUE
+  as.numeric(predict(rf_model, real))
 }, error = function(e) {
   cat("Random Forest skipped:", conditionMessage(e), "\n")
-  FALSE
+  NULL
 })
+if (!is.null(rf_pred)) {
+  preds[["Random Forest"]] <- rf_pred
+}
 
 # --- Compare models on the real readings
 cat("\n--- Model results on real readings (lower MAE/RMSE = better) ---\n")
