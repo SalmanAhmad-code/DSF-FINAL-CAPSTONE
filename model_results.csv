@@ -1,0 +1,4 @@
+"Model","MAE","RMSE"
+"Baseline (mean)",11.83,22.34
+"Linear Regression",1.84,2.64
+"Decision Tree",8.67,20.35
